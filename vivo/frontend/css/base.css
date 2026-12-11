@@ -1,0 +1,386 @@
+  /* Controles superiores de esquina (Engranaje, Ojo, Sonido, Música, Bucle y Selector de 10 Canciones) */
+  #topCornerControls {
+    position: absolute; top: 10px; left: 14px; z-index: 85;
+    display: flex; align-items: center; gap: 5px; flex-wrap: nowrap;
+  }
+  .corner-icon-btn {
+    width: 32px; height: 32px; border-radius: 50%; padding: 0;
+    background: rgba(11, 15, 23, 0.92);
+    border: 1.5px solid rgba(217, 119, 87, 0.70);
+    color: #f3f4f6; font-size: 14px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 5px 16px rgba(0,0,0,0.65);
+    transition: transform 0.18s, background 0.18s, border-color 0.18s;
+    flex-shrink: 0;
+  }
+  .corner-icon-btn:hover {
+    transform: scale(1.08);
+    background: rgba(24, 32, 48, 0.96);
+    border-color: #35d6ff;
+  }
+  .corner-icon-btn.act-mode {
+    background: #d97757;
+    border-color: #fde68a;
+    color: #111827;
+  }
+  #selCancionTop {
+    width: auto; max-width: 175px; height: 28px;
+    padding: 2px 8px; border-radius: 999px;
+    background: rgba(11, 15, 23, 0.92);
+    border: 1px solid rgba(53, 214, 255, 0.50);
+    color: #e2e8f0; font-size: 10.5px; font-weight: 600;
+    cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+  }
+  /* Posicionamiento limpio sin solapamientos para título, barras y paneles */
+  #titulo {
+    left: 345px !important; top: 14px !important;
+    transition: opacity 0.25s ease;
+    max-width: calc(100% - 540px);
+  }
+  .btns {
+    left: 14px !important; top: 48px !important;
+    max-width: calc(100% - 255px) !important;
+    gap: 5px !important;
+  }
+  #barraSim {
+    left: 14px !important; top: 84px;
+    max-width: calc(100% - 380px) !important;
+    transition: top 0.15s ease, opacity 0.25s ease;
+  }
+  #aviso {
+    top: auto !important;
+    bottom: 54px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    pointer-events: none !important;
+    z-index: 92 !important;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.75) !important;
+    border-color: rgba(53, 214, 255, 0.45) !important;
+  }
+  #menuContextual3D {
+    position: absolute; z-index: 95; display: none;
+    min-width: 225px; max-width: 285px;
+    background: rgba(10, 14, 22, 0.96);
+    border: 1px solid rgba(53, 214, 255, 0.42);
+    border-radius: 11px; padding: 8px;
+    color: #f1f5f9; font-size: 11.5px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.85);
+    backdrop-filter: blur(12px);
+  }
+  #menuContextual3D .ctx-title {
+    font-size: 10.5px; font-weight: 700; color: #35d6ff;
+    padding: 3px 6px 6px 6px; border-bottom: 1px solid rgba(255,255,255,0.08);
+    margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center;
+  }
+  #menuContextual3D .ctx-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    width: 100%; text-align: left; padding: 6px 8px; margin: 2px 0;
+    border-radius: 7px; border: 1px solid transparent;
+    background: rgba(255,255,255,0.03); color: #e2e8f0;
+    font-size: 11px; cursor: pointer; transition: background 0.14s, border-color 0.14s;
+  }
+  #menuContextual3D .ctx-item:hover {
+    background: rgba(53, 214, 255, 0.14);
+    border-color: rgba(53, 214, 255, 0.40);
+  }
+  /* Widget circular flotante de edición / rotación / check / papelera */
+  #widgetColocacion3D {
+    position: absolute; z-index: 94; display: none;
+    align-items: center; gap: 8px;
+    background: rgba(9, 13, 22, 0.95);
+    border: 1.5px solid rgba(53, 214, 255, 0.58);
+    padding: 6px 11px; border-radius: 999px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.85);
+    backdrop-filter: blur(10px);
+    transform: translate(-50%, -125%);
+  }
+  #widgetColocacion3D .w-circle-btn {
+    width: 34px; height: 34px; border-radius: 50%; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; cursor: pointer;
+    border: 1.5px solid rgba(255,255,255,0.22);
+    background: #161f30; color: #f8fafc;
+    transition: transform 0.15s, background 0.15s, border-color 0.15s;
+  }
+  #widgetColocacion3D .w-circle-btn:hover {
+    transform: scale(1.10);
+    border-color: #35d6ff;
+    background: #1e293b;
+  }
+  #widgetColocacion3D .w-circle-btn.ok {
+    background: rgba(34, 197, 94, 0.28);
+    border-color: #22c55e;
+    color: #bbf7d0;
+    font-weight: 800;
+  }
+  #widgetColocacion3D .w-circle-btn.cancel {
+    background: rgba(148, 163, 184, 0.22);
+    border-color: #94a3b8;
+    color: #e2e8f0;
+    font-weight: 800;
+  }
+  #widgetColocacion3D .w-circle-btn.trash {
+    background: rgba(239, 68, 68, 0.26);
+    border-color: #ef4444;
+    color: #fecaca;
+  }
+  #widgetColocacion3D .w-label {
+    font-size: 10.5px; font-weight: 700; color: #e2e8f0;
+    padding: 0 4px; white-space: nowrap;
+  }
+  #widgetTvExtra {
+    display: none; align-items: center; gap: 5px;
+    border-left: 1px solid rgba(255,255,255,0.18);
+    padding-left: 8px; margin-left: 2px;
+  }
+  #widgetTvExtra select {
+    width: auto; padding: 3px 6px; font-size: 10px;
+    background: #111827; color: #38bdf8; border: 1px solid rgba(56,189,248,0.45);
+    border-radius: 6px; cursor: pointer;
+  }
+  #menuVistasCam {
+    position: absolute; z-index: 98; display: none;
+    min-width: 235px; background: rgba(10, 14, 22, 0.97);
+    border: 1px solid rgba(53, 214, 255, 0.50);
+    border-radius: 11px; padding: 7px;
+    box-shadow: 0 16px 38px rgba(0,0,0,0.88);
+    backdrop-filter: blur(12px);
+  }
+  #menuVistasCam .v-item {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; text-align: left; padding: 6px 9px; margin: 2px 0;
+    border-radius: 7px; border: 1px solid transparent;
+    background: rgba(255,255,255,0.03); color: #e2e8f0;
+    font-size: 11px; cursor: pointer;
+  }
+  #menuVistasCam .v-item:hover, #menuVistasCam .v-item.act,
+  #menuCancionesTop .v-item:hover, #menuCancionesTop .v-item.act {
+    background: rgba(53, 214, 255, 0.16);
+    border-color: rgba(53, 214, 255, 0.48);
+    color: #38bdf8; font-weight: 700;
+  }
+  #menuCancionesTop {
+    position: absolute; z-index: 98; display: none;
+    min-width: 265px; background: rgba(10, 14, 22, 0.97);
+    border: 1px solid rgba(240, 185, 66, 0.52);
+    border-radius: 11px; padding: 7px;
+    box-shadow: 0 16px 38px rgba(0,0,0,0.88);
+    backdrop-filter: blur(12px);
+  }
+  #menuCancionesTop .v-item {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; text-align: left; padding: 6px 9px; margin: 2px 0;
+    border-radius: 7px; border: 1px solid transparent;
+    background: rgba(255,255,255,0.03); color: #e2e8f0;
+    font-size: 11px; cursor: pointer;
+  }
+  #lblWidgetColocacion {
+    display: none !important;
+  }
+  /* Modal de 10 Diseños Predeterminados para Edificios / Oficinas Nuevas */
+  #modalPlantillasOficina {
+    position: absolute; inset: 0; z-index: 96;
+    background: rgba(5, 8, 15, 0.86);
+    backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  #modalPlantillasOficina .tpl-box {
+    width: min(680px, 95%); max-height: 86vh; overflow-y: auto;
+    background: #0d121d; border: 1px solid rgba(53, 214, 255, 0.45);
+    border-radius: 14px; padding: 16px; color: #f1f5f9;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.9);
+  }
+  .tpl-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 8px; margin-top: 10px;
+  }
+  .tpl-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 9px; padding: 9px 10px;
+    cursor: pointer; text-align: left;
+    transition: background 0.15s, border-color 0.15s, transform 0.12s;
+  }
+  .tpl-card:hover {
+    background: rgba(53, 214, 255, 0.12);
+    border-color: #35d6ff;
+    transform: translateY(-2px);
+  }
+  .tpl-card b { display: block; font-size: 11.5px; color: #f8fafc; margin-bottom: 3px; }
+  .tpl-card small { display: block; font-size: 10px; color: #94a3b8; line-height: 1.3; }
+  /* Modo 1 (Engranaje ⚙️): Oculta botones y menús pero MANTIENE los nombres flotantes de los agentes (#cHud) */
+  body.menus-ocultos .btns,
+  body.menus-ocultos #barraSim,
+  body.menus-ocultos #panel,
+  body.menus-ocultos #panelEquipoVis,
+  body.menus-ocultos #panelExteriorBuilder,
+  body.menus-ocultos #ayudaCam,
+  body.menus-ocultos #mision,
+  body.menus-ocultos #btnMisiones,
+  body.menus-ocultos #panelMisiones,
+  body.menus-ocultos #menuContextual3D {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  /* Modo 2 (Botón 👁️): Vista sin nada */
+  body.vista-limpia-total #titulo,
+  body.vista-limpia-total #dinero,
+  body.vista-limpia-total #mision,
+  body.vista-limpia-total #btnMisiones,
+  body.vista-limpia-total #panelMisiones,
+  body.vista-limpia-total #miniWrap,
+  body.vista-limpia-total .btns,
+  body.vista-limpia-total #barraSim,
+  body.vista-limpia-total #panel,
+  body.vista-limpia-total #panelEquipoVis,
+  body.vista-limpia-total #panelExteriorBuilder,
+  body.vista-limpia-total #ayudaCam,
+  body.vista-limpia-total #cineHUD,
+  body.vista-limpia-total #menuContextual3D,
+  body.vista-limpia-total #widgetColocacion3D,
+  body.vista-limpia-total #cHud {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  /* Barras Widescreen de Modo Cinematográfico */
+  .cine-bar {
+    position: absolute; left: 0; right: 0; height: 0;
+    background: #030407; z-index: 42;
+    transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  #cineBarTop { top: 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  #cineBarBottom { bottom: 0; border-top: 1px solid rgba(255,255,255,0.06); }
+  body.modo-cine #cineBarTop,
+  body.modo-cine #cineBarBottom {
+    height: 9vh;
+  }
+  #cineHUD {
+    position: absolute; bottom: 1.6vh; left: 50%; transform: translateX(-50%);
+    z-index: 65; display: none; align-items: center; gap: 8px;
+    background: rgba(9, 13, 20, 0.88); border: 1px solid rgba(53, 214, 255, 0.38);
+    padding: 5px 12px; border-radius: 999px; font-size: 11px; color: #e5e9f0;
+    box-shadow: 0 8px 26px rgba(0,0,0,0.75);
+    backdrop-filter: blur(8px);
+  }
+  body.modo-cine #cineHUD { display: flex; }
+  #cineHUD button {
+    padding: 3px 8px; font-size: 10.5px; border-radius: 99px;
+    background: #161d2a; border: 1px solid #2d3748; color: #e2e8f0; cursor: pointer;
+  }
+  #cineHUD button.act { background: #d97757; border-color: #f0b942; color: #fff; }
+  #panel {
+    top: 116px !important;
+    right: 14px !important;
+    max-height: calc(100% - 152px) !important;
+    z-index: 66 !important;
+  }
+  .floating-subpanel {
+    position: absolute; top: 116px; right: 14px; z-index: 68;
+    width: 300px; max-height: calc(100% - 152px); overflow-y: auto;
+    background: rgba(11, 14, 21, 0.96);
+    border: 1px solid rgba(255,255,255,0.16); border-radius: 12px;
+    padding: 12px 13px; color: #e5e9f0; font-size: 11.5px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.82);
+    backdrop-filter: blur(10px); display: none;
+  }
+  .floating-subpanel h3 {
+    margin: 0 0 8px 0; font-size: 12.5px; display: flex;
+    justify-content: space-between; align-items: center; color: #f0b942;
+  }
+  .ag-vis-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .ag-vis-row:last-child { border-bottom: none; }
+
+  :root{
+    color-scheme:dark;
+    --bg:#07080b;
+    --acento:#d97757;
+    --panel:#0d1017f2;
+    --borde:#2a303d;
+    --txt:#ece9e2;
+    --sub:#8f96a6;
+    --gta-green:#5db663;
+    --gta-gold:#f0b942;
+  }
+  *{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+  input,textarea,select{user-select:text;-webkit-user-select:text}
+  html,body{
+    margin:0;padding:0;width:100%;height:100%;
+    background:var(--bg);color:var(--txt);
+    font-family:Inter,Segoe UI,system-ui,sans-serif;
+    overflow:hidden;
+  }
+  body{
+    padding-left:max(16px,env(safe-area-inset-left,0px));
+    padding-right:max(16px,env(safe-area-inset-right,0px));
+  }
+  #wrap{
+    width:100%;height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 40%,#141822 0%,#07080b 75%);
+    overflow:hidden;position:relative;
+  }
+  #stage{
+    position:relative;
+    width:min(100%,calc((100vh - 20px)*16/9));
+    aspect-ratio:16/9;
+    margin:0 auto;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 18px 60px #000c,0 0 0 1px #ffffff14;
+    background:#07080b;
+  }
+  canvas#c{
+    position:absolute;inset:0;width:100%;height:100%;display:block;
+    touch-action:none;cursor:grab;
+  }
+  canvas#c:active{cursor:grabbing}
+  canvas#cHud{
+    position:absolute;inset:0;width:100%;height:100%;display:block;
+    pointer-events:none;z-index:4;
+  }
+  .hud{position:absolute;pointer-events:none;text-shadow:0 2px 6px #000,0 0 12px #000c;z-index:6}
+  #titulo{
+    left:1.8%;top:2.4%;
+    font-size:clamp(10px,1.15vw,15px);
+    letter-spacing:.18em;color:#cfd5e2;font-weight:700;
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  }
+  #titulo b{color:var(--acento);font-weight:800}
+  #badgeEscena{
+    font-size:10px;letter-spacing:.05em;padding:2px 8px;
+    border-radius:99px;background:#101826dd;border:1px solid #35d6ff66;
+    color:#35d6ff;font-weight:700;
+  }
+  #dinero{right:2.2%;top:2.2%;text-align:right;font-family:'Barlow Condensed',Inter,sans-serif}
+  #estrellas{
+    min-height:clamp(16px,2vw,26px);
+    font-size:clamp(15px,1.9vw,25px);
+    letter-spacing:3px;
+    margin-bottom:1px;
+    display:flex;justify-content:flex-end;gap:2px;
+  }
+  .star-on{color:#ff5247;text-shadow:0 0 10px #ff3b30,0 2px 4px #000;animation:starPulse .65s infinite alternate}
+  .star-off{color:#ffffff22;text-shadow:none}
+  @keyframes starPulse{from{opacity:.55;transform:scale(.95)}to{opacity:1;transform:scale(1.06)}}
+  #dinero .efectivo{
+    font-size:clamp(14px,1.8vw,24px);font-weight:800;
+    color:#7ec884;letter-spacing:.03em;line-height:1;
+    -webkit-text-stroke:1px #000a;
+  }
+  #dinero .monto{
+    font-size:clamp(22px,3.3vw,44px);font-weight:800;
+    color:#66d478;letter-spacing:.02em;line-height:1.02;
+    -webkit-text-stroke:1.2px #000c;
+  }
+  #dinero .nivel{
+    font-size:clamp(12px,1.35vw,18px);font-weight:700;
+    color:#d8dde8;letter-spacing:.18em;margin-top:2px;
+  }
+  #dinero .nota{
+    font-family:Inter,sans-serif;
+    font-size:clamp(8px,.82vw,11px);color:var(--sub);margin-top:1px;
+  }

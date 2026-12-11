@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oficina CALI 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<link rel="stylesheet" href="frontend/css/base.css">
+<link rel="stylesheet" href="frontend/css/paneles.css">
+<link rel="stylesheet" href="frontend/css/movil.css">
+</head>
+<body>
+<div id="wrap">
+  <div id="stage">
+    <canvas id="c" width="1280" height="720"></canvas>
+    <canvas id="cHud" width="1280" height="720"></canvas>
+
+    <div class="hud" id="titulo">
+      <span><b>CALI</b> · OFICINA DE OPERACIONES</span>
+      <span id="badgeEscena">00:00</span>
+    </div>
+
+    <div class="hud" id="dinero">
+      <div id="estrellas"></div>
+      <div class="efectivo" id="efectivo" style="display:none"></div>
+      <div class="monto" id="monto">$ —</div>
+      <div class="nivel" id="nivel">NIVEL 1</div>
+      <div class="nota" id="nota"></div>
+    </div>
+
+    <button id="btnMisiones" type="button" title="Misiones en curso" aria-haspopup="true" aria-expanded="false" aria-label="Misiones en curso">
+      <span class="mis-ico">🎯</span><span id="badgeMisiones" class="mis-badge" style="display:none">0</span>
+    </button>
+    <div id="panelMisiones" role="dialog" aria-label="Misiones en curso">
+      <div class="mis-cab"><span id="misTitulo">🎯 Misiones</span><button id="bCerrarMisiones" type="button" aria-label="Cerrar">✕</button></div>
+      <div id="listaMisiones"></div>
+      <div id="misFuente" class="mis-fuente"></div>
+    </div>
+
+    <div id="feedGTA"></div>
+
+    <div id="miniWrap" title="Clic en un punto del radar para seguir a ese agente en 3D">
+      <div id="mini"><canvas id="mc" width="240" height="240"></canvas></div>
+      <div id="miniBarras">
+        <span><i id="barSalud" style="width:100%;background:#5db663"></i></span>
+        <span><i id="barBlindaje" style="width:65%;background:#35d6ff"></i></span>
+        <span><i id="barEspecial" style="width:40%;background:#f2b84b"></i></span>
+      </div>
+    </div>
+
+    <div class="btns">
+      <button id="bEditar">✎ Editar diseño</button>
+      <button id="bRueda" title="Mantén presionada la tecla Q o haz clic aquí">⇄ Rueda GTA (Q)</button>
+      <button id="bZoomIn" title="Acercar cámara 3D">＋</button>
+      <button id="bZoomOut" title="Alejar cámara 3D">－</button>
+      <select id="selVistaCam" style="display:none" title="Cambiar vista de cámara 3D">
+        <option value="libre">🎥 Vista: Libre GTA</option>
+        <option value="completa">🏢 Vista: Toda la Oficina</option>
+        <option value="cenital">🦅 Vista: Cenital Táctica</option>
+        <option value="seguir">🎯 Vista: Seguir Agente</option>
+        <option value="cine_dinamico">🎬 Vista: Cine Épico (Cortes de Película)</option>
+        <option value="exterior">🌆 Vista: Exterior / Jardín</option>
+      </select>
+      <button id="bPuertaExterior" title="Salir al jardín y calle exterior o volver a entrar a la oficina" style="border-color:#3ddc9788;color:#3ddc97">🚪 Salir al exterior</button>
+      <button id="bToggleColumnas" style="display:none" title="Quitar o poner las columnas de hormigón de la oficina principal" class="act">🏛️ Columnas</button>
+      <button id="bEquipoVis" title="Mostrar u ocultar agentes, Jefe, columnas, apodos o configurar el gato en la sala 3D">👥 Equipo</button>
+      <button id="bSimular" title="Mostrar/ocultar controles de movimiento en vivo">⚡ Probar estados</button>
+      <button id="bUndo" title="Deshacer última acción de edición (Ctrl+Z / Cmd+Z)" disabled>↶ Deshacer</button>
+      <button id="bRedo" title="Rehacer lo que se deshizo (Ctrl+Shift+Z)" disabled>↷ Rehacer</button>
+      <button id="bCargarFBX" style="display:none" title="Cargar un modelo .fbx o .glb de Mixamo desde tu PC para el agente seleccionado">📦 Cargar .FBX / .GLB</button>
+      <input type="file" id="inpFileFBX" accept=".fbx,.glb,.gltf" style="display:none">
+      <button id="bReset" style="display:none">↺ Restablecer</button>
+    </div>
+
+    <div id="barraSim" style="display:none">
+      <b style="color:#35d6ff">Ordenar en 3D:</b>
+      <select id="simAgente" style="width:auto;padding:3px 6px"></select>
+      <button id="bSimTrab" data-sim="trabajando">💻 Trabajando</button>
+      <button id="bSimEsp" data-sim="esperando">🗺️ Mesa (Esperando)</button>
+      <button id="bSimBloq" data-sim="bloqueado">🚨 Bloqueado</button>
+      <button id="bSimRep" data-sim="reposo">🛋️ Descansando</button>
+      <button id="bSimPlan" data-sim="planeado" style="display:none">👻 Planeado</button>
+      <button id="bSimMis" data-sim="mision" class="p">🏆 ¡Misión completada!</button>
+      <button id="bSimTodos">▶ Activar equipo</button>
+      <button id="bSimNevera" title="El agente seleccionado camina a la nevera, abre la puerta iluminada y toma una bebida/snack" style="border-color:#38bdf888;color:#38bdf8">🧊 Abrir nevera</button>
+      <button id="bSimBasura" title="El agente seleccionado camina al bote de basura más cercano y bota un vaso/papel" style="border-color:#a3e63588;color:#a3e635">🗑️ Botar basura</button>
+      <button id="bSimGato" title="El agente seleccionado camina hacia Michi CALI y lo acaricia" style="border-color:#f472b688;color:#f472b6">🐱 Acariciar gato</button>
+      <button id="bSimCharla" title="Reunir agentes en la mesa central para conversar en vivo" style="border-color:#35d6ff88;color:#35d6ff">💬 Charla en mesa</button>
+      <select id="simClipMixamo" style="width:auto;padding:3px 6px;border-color:#f0b94288;color:#f0b942" title="Reproducir animación Mocap en el agente actualmente seleccionado">
+        <option value="">🎬 Clip Mixamo (Agente Seleccionado)…</option>
+        <option value="Idle">🧍 Idle (Respiración)</option>
+        <option value="Walking">🚶 Walking (Caminata)</option>
+        <option value="Strut Walking">😎 Strut Walking (Urbana)</option>
+        <option value="Running">🏃 Running (Corriendo)</option>
+        <option value="Start Walking">▶️ Start Walking (Arranque)</option>
+        <option value="Stop Walking">⏹️ Stop Walking (Frenado)</option>
+        <option value="Walking Turn 180">🔄 Walking Turn 180 (Giro 180°)</option>
+        <option value="Walking Left Turn">↩️ Walking Left Turn (Giro Izq)</option>
+        <option value="Stand To Sit">🪑 Stand To Sit (Sentarse en sofá)</option>
+        <option value="Sitting Sofa">🛋️ Sitting Sofa (Manos sobre mueble)</option>
+        <option value="Sitting Idle">😌 Sitting Idle (Sentado relajado)</option>
+        <option value="Sitting Talking">🗣️ Sitting Talking (Charla sentado)</option>
+        <option value="Sit To Type">💻 Sit To Type (Sentarse al PC)</option>
+        <option value="Typing">⌨️ Typing (Tecleando en vivo)</option>
+        <option value="Type To Sit">🙌 Type To Sit (Levantarse del PC)</option>
+        <option value="Talking">💬 Talking 1 (Conversando en mesa)</option>
+        <option value="Talking 2">💬 Talking 2 (Expresivo en mesa)</option>
+      </select>
+    </div>
+    <div id="topCornerControls">
+      <button id="btnMenuMovil" class="corner-icon-btn" type="button" aria-label="Menú" aria-expanded="false" title="Menú: editar, equipo, estados, cámara y más">☰</button>
+      <button id="btnPerillaHUD" class="corner-icon-btn" title="Ocultar / mostrar botones y menús conservando los nombres de los agentes (Tecla H)">⚙️</button>
+      <button id="btnVistaSinNada" class="corner-icon-btn" title="Vista limpia total sin botones ni nombres de agentes (Tecla V)">👁️</button>
+      <button id="btnCamaraEsquina" class="corner-icon-btn" title="Clic derecho: desplegar menú de Vistas de Cámara · Clic izquierdo: restablecer vista general">📹</button>
+      <button id="btnToggleSonido" class="corner-icon-btn act-mode" title="Activar / desactivar efectos de sonido">🔊</button>
+      <button id="btnToggleMusica" class="corner-icon-btn" title="Clic izquierdo: Prender/apagar música · Clic derecho: Desplegar lista de 10 canciones (~3 min c/u)">🎵</button>
+      <button id="btnModoBucleMusica" class="corner-icon-btn" title="Alternar entre reproducir todas las canciones en bucle (🔁) o repetir la misma canción (🔂)">🔁</button>
+      <select id="selCancionTop" style="display:none" title="Seleccionar canción en stock">
+        <option value="0">1. 🌊 Ambient Focus (Ambiente)</option>
+        <option value="1">2. 💼 Deep Work Flow (Laboral)</option>
+        <option value="2">3. ☕ Lo-Fi Chillhop (Lo-Fi)</option>
+        <option value="3">4. ✨ Midnight Pop (Pop)</option>
+        <option value="4">5. 🔥 808 Trap Empire (Trap)</option>
+        <option value="5">6. 💎 Millionaire Rap (Rap)</option>
+        <option value="6">7. 🌴 Cali Reggaetón VIP (Reggaetón)</option>
+        <option value="7">8. 🌆 Cyber Synthwave (Ambiente)</option>
+        <option value="8">9. 🎷 Executive Lounge (Laboral)</option>
+        <option value="9">10. 🚀 High ROAS Electro (Pop)</option>
+      </select>
+    </div>
+    <div id="cineBarTop" class="cine-bar"></div>
+    <div id="cineBarBottom" class="cine-bar"></div>
+    <div id="cineHUD">
+      <span id="cineShotLabel" style="font-weight:700;color:#35d6ff">🎬 CINE ÉPICO · CÁMARA 1/7</span>
+      <button id="bCinePrev" title="Cámara anterior">⏮</button>
+      <button id="bCineAuto" class="act" title="Alternar corte automático de cámaras o mantener cámara actual">🔄 Auto-Director</button>
+      <button id="bCineNext" title="Siguiente corte de cámara">⏭</button>
+      <button id="bCineSalir" title="Volver a cámara libre">✕ Salir de Cine</button>
+    </div>
+    <div id="menuContextual3D"></div>
+    <div id="menuCancionesTop">
+      <div style="font-size:10px;font-weight:700;color:#f0b942;padding:3px 6px 5px 6px;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:4px">🎵 10 CANCIONES DE ESTUDIO (~3:00 C/U)</div>
+      <button class="v-item act" data-track-idx="0"><span>1. 🌊 Ambient Focus (Karplus Harp & Pad)</span><span>3:00</span></button>
+      <button class="v-item" data-track-idx="1"><span>2. 💼 Deep Work Flow (Progressive Pluck)</span><span>3:00</span></button>
+      <button class="v-item" data-track-idx="2"><span>3. ☕ Lo-Fi Chillhop (FM Rhodes & Vinyl)</span><span>3:00</span></button>
+      <button class="v-item" data-track-idx="3"><span>4. ✨ Midnight Pop (Nu-Disco Funk Bass)</span><span>3:00</span></button>
+      <button class="v-item" data-track-idx="4"><span>5. 🔥 808 Trap Empire (808 Glide & Koto)</span><span>3:00</span></button>
+      <button class="v-item" data-track-idx="5"><span>6. 💎 Millionaire Rap (Luxury Brass & Piano)</span><span>3:00</span></button>
+      <button class="v-item" data-track-idx="6"><span>7. 🌴 Cali Reggaetón VIP (Dembow & Kalimba)</span><span>3:00</span></button>
+      <button class="v-item" data-track-idx="7"><span>8. 🌆 Cyber Synthwave (Analog PWM Arp)</span><span>3:00</span></button>
+      <button class="v-item" data-track-idx="8"><span>9. 🎷 Executive Lounge (Vibraphone & Jazz Bass)</span><span>3:00</span></button>
+      <button class="v-item" data-track-idx="9"><span>10. 🚀 High ROAS Electro (Supersaw Club)</span><span>3:00</span></button>
+    </div>
+    <div id="menuVistasCam">
+      <div style="font-size:10px;font-weight:700;color:#94a3b8;padding:3px 6px 5px 6px;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:4px">🎥 VISTAS DE CÁMARA (CLIC DERECHO)</div>
+      <button class="v-item act" data-vista-cam="libre"><span>🎥 Vista General (Libre GTA)</span><span>1</span></button>
+      <button class="v-item" data-vista-cam="completa"><span>🏢 Toda la Oficina (Panorámica)</span><span>2</span></button>
+      <button class="v-item" data-vista-cam="cenital"><span>🦅 Vista Cenital Táctica</span><span>3</span></button>
+      <button class="v-item" data-vista-cam="seguir"><span>🎯 Seguir Agente Seleccionado</span><span>4</span></button>
+      <button class="v-item" data-vista-cam="cine_dinamico"><span>🎬 Cine Épico (Cortes de Película)</span><span>5</span></button>
+      <button class="v-item" data-vista-cam="exterior"><span>🌆 Vista Exterior / Jardín y Calle</span><span>6</span></button>
+    </div>
+    <div id="widgetColocacion3D">
+      <span id="lblWidgetColocacion" class="w-label">Editar objeto</span>
+      <div id="widgetTvExtra">
+        <select id="wTvCanal" title="Cambiar animación del Smart TV 85&quot;">
+          <option value="fogata">🔥 Fogata 4K</option>
+          <option value="paisajes">🏔️ Paisajes & Lago</option>
+          <option value="pacas_dinero">💵 Pacas de Dinero</option>
+          <option value="telemetria">📊 Telemetría CALI</option>
+          <option value="galaxia">🌌 Galaxia Neón</option>
+        </select>
+        <select id="wTvModo" title="Elegir entre animación fija o cambio dinámico automático">
+          <option value="fija">📌 Fija</option>
+          <option value="dinamica">🔄 Dinámica</option>
+        </select>
+        <select id="wTvMinutos" title="Velocidad de cambio entre animaciones (en minutos)">
+          <option value="0.25">⏱️ 0.25 min (15s)</option>
+          <option value="0.5">⏱️ 0.5 min (30s)</option>
+          <option value="1">⏱️ 1 min</option>
+          <option value="2">⏱️ 2 min</option>
+          <option value="3">⏱️ 3 min</option>
+          <option value="5">⏱️ 5 min</option>
+          <option value="10">⏱️ 10 min</option>
+        </select>
+      </div>
+      <button id="btnUndoObj3D" class="w-circle-btn undo" title="Deshacer última acción (Ctrl+Z)">↶</button>
+      <button id="btnRotarObj3D" class="w-circle-btn" title="Rotar 45° (Tecla R)">🔄</button>
+      <button id="btnConfirmarObj3D" class="w-circle-btn ok" title="Confirmar posición y cerrar edición (Check ✓ / Enter)">✓</button>
+      <button id="btnCancelarObj3D" class="w-circle-btn cancel" title="Cancelar: el objeto vuelve a como estaba (Esc)">✕</button>
+      <button id="btnEliminarObj3D" class="w-circle-btn trash" title="Eliminar / quitar (Papelera 🗑️)">🗑️</button>
+    </div>
+    <div id="modalPlantillasOficina">
+      <div class="tpl-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <h3 id="tituloModalPlantillas" style="margin:0;color:#35d6ff;font-size:15px">🏢 Configurar Interior del Edificio</h3>
+          <button id="bCerrarModalPlantillas" style="padding:3px 9px;font-size:11px">✕ Cerrar</button>
+        </div>
+        <div style="font-size:11.5px;color:#cbd5e1;margin-bottom:8px">Elige si deseas empezar este edificio con una oficina completamente desde cero o cargar uno de los <b>10 Diseños Predeterminados de Oficina</b>:</div>
+        <div style="display:flex;gap:8px;margin-bottom:10px;align-items:center">
+          <input id="inpNombreEdificioModal" placeholder="Escribe aquí el nombre para este edificio (opcional)..." style="flex:1">
+          <button id="bPlantillaVaciaCero" class="p" style="white-space:nowrap;padding:7px 12px">🏗️ Empezar desde cero (Vacía)</button>
+        </div>
+        <div id="gridPlantillasOficina" class="tpl-grid"></div>
+      </div>
+    </div>
+    <div id="panelEquipoVis" class="floating-subpanel">
+      <div class="sheet-drag-handle"></div>
+      <h3><span>👥 Equipo, Apodos y Mascota</span><button id="bCerrarEqVis" style="padding:2px 6px;font-size:10px">✕</button></h3>
+      <div style="display:flex;gap:6px;margin-bottom:8px">
+        <button id="bMostrarTodosAg" class="p" style="flex:1;padding:4px;font-size:10.5px">👁️ Mostrar todos</button>
+        <button id="bOcultarTodosAg" style="flex:1;padding:4px;font-size:10.5px">🚫 Sacar todos</button>
+      </div>
+      <div id="listaVisAgentes"></div>
+      <hr style="border:none;border-top:1px solid #ffffff14;margin:7px 0">
+      <label style="font-size:10.5px;color:#cbd5e1;display:block;margin-bottom:3px">🏷️ Etiqueta flotante sobre agentes:</label>
+      <select id="selModoEtiquetaEq" style="width:100%;margin-bottom:6px;padding:4px 6px;font-size:11px">
+        <option value="completo">Nombre + Estado (Ej.: EDITOR · TRABAJANDO)</option>
+        <option value="apodo_estado">Apodo + Estado (Ej.: RICO · TRABAJANDO)</option>
+        <option value="solo_apodo">Solo Apodo (Ej.: RICO)</option>
+        <option value="nombre_apodo">Nombre + Apodo (Ej.: EDITOR "RICO")</option>
+        <option value="solo_funcion">Solo Función / Rol Operativo</option>
+      </select>
+      <label style="font-size:10.5px;color:#cbd5e1;display:block;margin-bottom:3px">🐱 Raza / Estilo de Michi CALI:</label>
+      <select id="selRazaGatoEq" style="width:100%;margin-bottom:6px;padding:4px 6px;font-size:11px">
+        <option value="blanco_naranja">🧡 Blanco con Naranja (Michi Clásico)</option>
+        <option value="siames">🐾 Siamés Real (Ojos Azul Zafiro)</option>
+        <option value="negro_pantera">🖤 Pantera Negra (Ojos Dorados)</option>
+        <option value="gris_ruso">🩶 Azul Ruso Atigrado (Plateado)</option>
+        <option value="blanco_angora">🤍 Blanco Angora Puro</option>
+      </select>
+      <label class="chk" style="display:flex;align-items:center;gap:6px;margin:4px 0;cursor:pointer">
+        <input type="checkbox" id="chkVisColumnas" checked> <span>🏛️ Mostrar Columnas de Pared y Neones</span>
+      </label>
+      <label class="chk" style="display:flex;align-items:center;gap:6px;margin:4px 0;cursor:pointer">
+        <input type="checkbox" id="chkVisJefe"> <span>🕴️ Mostrar Jefe de Operaciones</span>
+      </label>
+      <label class="chk" style="display:flex;align-items:center;gap:6px;margin:4px 0;cursor:pointer">
+        <input type="checkbox" id="chkVisGato" checked> <span>🐱 Mostrar Gato en la Oficina (Michi)</span>
+      </label>
+    </div>
+    <div id="panelExteriorBuilder" class="floating-subpanel" style="width:305px">
+      <div class="sheet-drag-handle"></div>
+      <h3><span>🌳 Jardín y Calle Exterior 3D</span><span style="display:flex;gap:6px"><button id="bVolverInterior" class="p" style="padding:2px 8px;font-size:10.5px">🏢 Entrar a Sede</button><button id="bCerrarExt" type="button" aria-label="Cerrar" style="padding:2px 9px;font-size:12px">✕</button></span></h3>
+      <div style="color:#9aa3b5;font-size:10.5px;margin-bottom:7px">Haz clic en cualquier edificio para configurar su interior (vacío o con 10 plantillas). Tú decides si ponerle nombre a cada edificio.</div>
+      <label style="font-size:10.5px;color:#cbd5e1">Nombre del edificio (opcional, déjalo vacío si prefieres)</label>
+      <input id="extNombre" placeholder="Sin nombre (o escribe el tuyo)" value="" style="margin-bottom:6px">
+      <div class="grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px">
+        <div>
+          <label style="font-size:10px;color:#cbd5e1">Tipo</label>
+          <select id="extTipo">
+            <option value="loft">🏭 Loft Industrial</option>
+            <option value="torre">🏢 Edificio Corporativo</option>
+            <option value="casa">🏠 Casa Operativa</option>
+            <option value="bunker">⚡ Centro de Datos</option>
+            <option value="gimnasio">💪 Gimnasio</option>
+            <option value="clinica">🥗 Clínica de Nutrición</option>
+            <option value="contaduria">📊 Contaduría</option>
+            <option value="laboratorio">🧪 Laboratorio / Universidad</option>
+            <option value="estudio_musica">🎵 Estudio de Música</option>
+            <option value="hogar">🏠 Casa (hogar)</option>
+            <option value="cafe">☕ Café</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:10px;color:#cbd5e1">Pisos (1-12)</label>
+          <input id="extPisos" type="number" min="1" max="12" value="3">
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <label style="font-size:10.5px;color:#cbd5e1;margin:0">Color fachada/neón:</label>
+        <input id="extColor" type="color" value="#35d6ff" style="width:46px;height:24px;padding:0">
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:7px">
+        <button id="bAddEdificioAuto" class="p" style="flex:1;padding:5px;font-size:11px">＋ Construir ahora</button>
+        <button id="bModoColocarTerreno" style="flex:1;padding:5px;font-size:11px" title="Haz clic en cualquier punto del jardín 3D para ubicarlo">📍 Ubicar con clic</button>
+      </div>
+      <div id="listaEdificiosExt" style="max-height:130px;overflow-y:auto;border-top:1px solid #ffffff14;padding-top:6px"></div>
+    </div>
+
+    <div id="ayudaCam">Arrastra para rotar cámara 3D · Clic derecho/Shift para desplazar · Rueda para zoom · WASD para moverte · Clic en agente</div>
+
+    <div id="panel"></div>
+    <div id="tip"></div>
+    <div id="aviso"></div>
+
+    <div id="bannerMision">
+      <div class="banda">
+        <h1 id="bmTitulo">MISIÓN COMPLETADA</h1>
+        <p id="bmSub">TAREA FINALIZADA CON ÉXITO</p>
+      </div>
+    </div>
+
+    <div id="modalExp">
+      <div class="caja">
+        <h3 id="modalTitulo">Exportar / Importar configuración</h3>
+        <div style="color:var(--sub);font-size:11.5px" id="modalSub">Copia este JSON para respaldar tu diseño y escena 3D, o pega una configuración válida y pulsa Importar.</div>
+        <textarea id="expTxt"></textarea>
+        <div class="row">
+          <button class="p" id="bGuardarArchivoJson" title="Guardar directamente el archivo oficina-config.json en la carpeta del repositorio / Obsidian">💾 Guardar archivo oficina-config.json</button>
+          <button class="p" id="bImpAplicar">Importar configuración</button>
+          <button id="bExpCopiar">Copiar al portapapeles</button>
+          <button id="bModalCerrar">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="puente.js"></script>
+<script src="frontend/datos/texturas-sala.js"></script>
+<script src="frontend/config.js"></script>
+<script src="frontend/datos/mixamo-modelos.js"></script>
+<script src="frontend/datos/mixamo-texturas.js"></script>
+<script src="frontend/datos/mixamo-animacion.js"></script>
+<script src="frontend/js/01-motor.js"></script>
+<script src="frontend/js/02-sala.js"></script>
+<script src="frontend/js/03-muebles.js"></script>
+<script src="frontend/js/04-personajes.js"></script>
+<script src="frontend/js/05-gato.js"></script>
+<script src="frontend/js/06-exterior.js"></script>
+<script src="frontend/js/07-agentes.js"></script>
+<script src="frontend/js/08-musica.js"></script>
+<script src="frontend/js/09-etiquetas-guardado.js"></script>
+<script src="frontend/js/10-paneles.js"></script>
+<script src="frontend/js/11-edicion-3d.js"></script>
+<script src="frontend/js/12-controles.js"></script>
+<script src="frontend/js/13-estado-vivo.js"></script>
+<script src="frontend/js/14-graficos-pro.js"></script>
+<script src="frontend/js/15-mundo-vida.js"></script>
+<script src="frontend/js/16-mundo-lugares.js"></script>
+<script src="frontend/js/17-arranque.js"></script>
+</body>
+</html>
