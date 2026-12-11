@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Oficina CALI · en vivo</title>
+<style>
+:root{--bg:#121318;--card:#1c1e26;--line:#2a2d38;--txt:#e9e9ee;--dim:#9a9cab;--ok:#3ddc97;--esp:#f2b84b;--blo:#ff6b5e;--rep:#6fa8ff;--apr:#b38cff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;background:#121318ee;backdrop-filter:blur(6px);padding:14px 16px 10px;border-bottom:1px solid var(--line);z-index:2}
+h1{margin:0;font-size:18px}#meta{color:var(--dim);font-size:13px;margin-top:2px}
+#resumen{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.pill{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+main{padding:8px 12px 40px;max-width:760px;margin:0 auto}h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);margin:18px 4px 8px}
+.c{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--dim);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.c.trabajando{border-left-color:var(--ok)}.c.aprendiendo{border-left-color:var(--apr)}.c.esperando{border-left-color:var(--esp)}.c.bloqueado{border-left-color:var(--blo)}.c.descansando{border-left-color:var(--rep)}.c.sinsenal{border-left-color:var(--blo);opacity:.85}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.n{font-weight:600}.e{font-size:11px;font-weight:700;letter-spacing:.05em;white-space:nowrap}
+.trabajando .e{color:var(--ok)}.aprendiendo .e{color:var(--apr)}.esperando .e{color:var(--esp)}.bloqueado .e,.sinsenal .e{color:var(--blo)}.descansando .e{color:var(--rep)}
+.t{margin-top:3px}.d{color:var(--dim);font-size:13.5px;margin-top:2px;word-break:break-word}.h{color:var(--dim);font-size:12px;margin-top:6px}
+.bar{height:5px;background:var(--line);border-radius:3px;margin-top:7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.pasos{margin:8px 0 0;padding:0;list-style:none;font-size:13px;display:none}.c.abierto .pasos{display:block}.pasos li{padding:2px 0;color:var(--dim)}.pasos li.hecho{color:var(--ok)}.pasos li.en_curso{color:var(--txt)}
+#err{display:none;background:#3a1d1d;color:#ffb4ab;padding:8px 12px;border-radius:8px;margin:10px 0;font-size:13px}.vacio{color:var(--dim);font-size:13px;padding:4px}
+</style>
+</head>
+<body>
+<header><h1>Oficina CALI · en vivo</h1><div id="meta">Cargando…</div><div id="resumen"></div></header>
+<main><div id="err"></div><div id="lista"></div></main>
+<script>
+const URL_DATOS = "https://raw.githubusercontent.com/zuperatonline-dotcom/oficina-cali/datos/estado.json";
+const SIN_SENAL_MIN = 5, OCULTAR_TERMINADO_H = 18;
+const GRUPOS = [["agente","Agentes de la sala"],["tarea","Tareas programadas"],["sesion","Sesiones de Claude"],["laptop","Laptops del Editor"],["otro","Otros"]];
+const NOMBRES = {editor:"Editor de anuncios",soporte:"Soporte al cliente",trafico:"Trafficker",trafficker:"Trafficker",analista:"Estratega","editor-jarvis":"Editor · Jarvis","editor-yoyo":"Editor · yoyo"};
+const ETQ = {trabajando:"TRABAJANDO",aprendiendo:"APRENDIENDO",esperando:"ESPERANDO",bloqueado:"BLOQUEADO",descansando:"DESCANSANDO"};
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function hace(ms){const m=Math.round(ms/60000);if(m<1)return"hace segundos";if(m<60)return`hace ${m} min`;const h=Math.floor(m/60);if(h<24)return`hace ${h} h ${m%60} min`;return`hace ${Math.floor(h/24)} d`}
+function grupo(x){const id=x.agente||"";if(x.tipo==="tarea"||id.startsWith("tarea-"))return"tarea";if(x.tipo==="sesion"||id.startsWith("sesion-"))return"sesion";if(/^editor-/.test(id))return"laptop";if(NOMBRES[id])return"agente";return"otro"}
+function nombre(x){if(x.nombre)return x.nombre;const id=x.agente||"";return NOMBRES[id]||id.replace(/^(tarea|sesion)-/,"").replace(/[-_]/g," ").replace(/^./,c=>c.toUpperCase())}
+const abiertos = new Set();
+function pintar(d){
+  const ahora=Date.now(), gen=Date.parse(d.generado||0);
+  document.getElementById("meta").textContent=`Datos de Jarvis ${gen?hace(ahora-gen):"—"} · se refresca solo cada 30 s`;
+  const cont={trabajando:0,esperando:0,bloqueado:0,sinsenal:0};
+  const por={};GRUPOS.forEach(([g])=>por[g]=[]);
+  for(const x of d.items||[]){
+    const t=Date.parse(x.actualizado||0), edad=ahora-t, activo=x.estado==="trabajando"||x.estado==="aprendiendo";
+    if(!activo && edad>OCULTAR_TERMINADO_H*3600e3 && grupo(x)!=="agente") continue;
+    x._sin = activo && edad>SIN_SENAL_MIN*60e3; x._edad=edad;
+    if(x._sin)cont.sinsenal++;else if(activo)cont.trabajando++;else if(cont[x.estado]!==undefined)cont[x.estado]++;
+    por[grupo(x)].push(x);
+  }
+  document.getElementById("resumen").innerHTML=`<span class="pill">🟢 ${cont.trabajando} trabajando</span><span class="pill">🟡 ${cont.esperando} esperando</span>`+(cont.bloqueado?`<span class="pill">🔴 ${cont.bloqueado} bloqueado</span>`:"")+(cont.sinsenal?`<span class="pill">⚠️ ${cont.sinsenal} sin señal</span>`:"");
+  const orden={trabajando:0,aprendiendo:0,bloqueado:1,esperando:2,descansando:3};
+  let html="";
+  for(const [g,tit] of GRUPOS){const l=por[g];if(!l.length)continue;
+    l.sort((a,b)=>(a._sin-b._sin)||((orden[a.estado]??9)-(orden[b.estado]??9))||(a._edad-b._edad));
+    html+=`<h2>${tit} (${l.length})</h2>`;
+    for(const x of l){const cls=x._sin?"sinsenal":x.estado, p=Math.max(0,Math.min(100,+x.progreso||0)), pasos=Array.isArray(x.pasos)?x.pasos:[];
+      html+=`<div class="c ${esc(cls)}${abiertos.has(x.agente)?" abierto":""}" data-id="${esc(x.agente)}"><div class="top"><span class="n">${esc(nombre(x))}</span><span class="e">${x._sin?"SIN SEÑAL":(ETQ[x.estado]||esc(x.estado).toUpperCase())}</span></div>`+
+      (x.tarea?`<div class="t">${esc(x.tarea)}</div>`:"")+(x.detalle?`<div class="d">${esc(x.detalle)}</div>`:"")+
+      ((x.estado==="trabajando"||x.estado==="aprendiendo")?`<div class="bar"><i style="width:${p}%"></i></div>`:"")+
+      `<div class="h">${hace(x._edad)}${x.equipo?" · "+esc(x.equipo):""}${pasos.length?" · "+pasos.length+" pasos (toca)":""}</div>`+
+      (pasos.length?`<ul class="pasos">${pasos.map(s=>`<li class="${esc(s.e)}">${s.e==="hecho"?"✓":s.e==="en_curso"?"▶":"·"} ${esc(s.t)}${s.d?" — "+esc(s.d):""}</li>`).join("")}</ul>`:"")+`</div>`;}
+  }
+  document.getElementById("lista").innerHTML=html||'<div class="vacio">Sin estados todavía.</div>';
+}
+document.addEventListener("click",e=>{const c=e.target.closest(".c");if(!c)return;const id=c.dataset.id;abiertos.has(id)?abiertos.delete(id):abiertos.add(id);c.classList.toggle("abierto")});
+let ultimo=null;
+async function cargar(){const err=document.getElementById("err");
+  try{const r=await fetch(URL_DATOS+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);ultimo=await r.json();err.style.display="none";pintar(ultimo)}
+  catch(e){err.textContent="No pude leer los datos ("+e.message+"). Reintento en 30 s.";err.style.display="block";if(ultimo)pintar(ultimo)}}
+cargar();setInterval(cargar,30000);
+</script>
+</body>
+</html>
